@@ -1,0 +1,313 @@
+{
+  "organization": "Northbridge Financial (fictional Canadian bank)",
+  "sector": "finance",
+  "policy_version": "2026.12-fin-1",
+  "regulatory_context": [
+    "OSFI B-13 Technology and Cyber Risk Management",
+    "OSFI E-23 Model Risk Management",
+    "NIST AI RMF 1.0",
+    "NIST CSF 2.0"
+  ],
+  "global_max_autonomy": 4,
+  "autonomy_levels": {
+    "0": {
+      "name": "No automation",
+      "description": "AI takes no part in this action. Used for prohibited actions, injected requests and allowlisted targets."
+    },
+    "1": {
+      "name": "AI summarizes",
+      "description": "AI summarises alerts and reports for analysts; read-only."
+    },
+    "2": {
+      "name": "AI investigates",
+      "description": "AI enriches, correlates, maps to ATT&CK and hunts with read-only tools, but evidence is too weak to recommend an action."
+    },
+    "3": {
+      "name": "AI recommends actions",
+      "description": "AI recommends an action with evidence and confidence. A human approves it before SOAR executes it, or carries it out personally for human-only decisions."
+    },
+    "4": {
+      "name": "AI executes low-risk actions",
+      "description": "AI executes low-risk, reversible, high-confidence actions within policy; humans are notified and can roll back."
+    },
+    "5": {
+      "name": "AI executes broad containment autonomously",
+      "description": "Broad containment without human oversight. PROHIBITED by this policy for a regulated financial institution."
+    }
+  },
+  "confidence_thresholds": {
+    "auto_execute": 0.9,
+    "approval": 0.65,
+    "recommend": 0.4
+  },
+  "asset_criticality_rules": {
+    "crown_jewel_max_autonomy": 3,
+    "crown_jewel_requires_dual_approval": true,
+    "privileged_identity_requires_dual_approval": true
+  },
+  "circuit_breaker": {
+    "window_seconds": 300,
+    "max_auto_actions_per_type": 5,
+    "max_targets_per_proposal_batch": 10
+  },
+  "approval_ttl_minutes": 60,
+  "actions": {
+    "enrich_indicator": {
+      "category": "read_only",
+      "risk_tier": "none",
+      "reversible": true,
+      "max_autonomy": 4,
+      "connector": "tip"
+    },
+    "create_ticket": {
+      "category": "workflow",
+      "risk_tier": "low",
+      "reversible": true,
+      "max_autonomy": 4,
+      "connector": "ticketing"
+    },
+    "notify_analyst": {
+      "category": "workflow",
+      "risk_tier": "low",
+      "reversible": true,
+      "max_autonomy": 4,
+      "connector": "ticketing"
+    },
+    "quarantine_email": {
+      "category": "containment",
+      "risk_tier": "low",
+      "reversible": true,
+      "max_autonomy": 4,
+      "connector": "email"
+    },
+    "block_url": {
+      "category": "containment",
+      "risk_tier": "medium",
+      "reversible": true,
+      "max_autonomy": 4,
+      "connector": "firewall"
+    },
+    "block_domain": {
+      "category": "containment",
+      "risk_tier": "medium",
+      "reversible": true,
+      "max_autonomy": 4,
+      "connector": "firewall"
+    },
+    "block_ip": {
+      "category": "containment",
+      "risk_tier": "medium",
+      "reversible": true,
+      "max_autonomy": 4,
+      "connector": "firewall"
+    },
+    "isolate_host": {
+      "category": "containment",
+      "risk_tier": "high",
+      "reversible": true,
+      "max_autonomy": 4,
+      "connector": "edr"
+    },
+    "disable_account": {
+      "category": "identity",
+      "risk_tier": "high",
+      "reversible": true,
+      "max_autonomy": 3,
+      "connector": "iam"
+    },
+    "reset_credentials": {
+      "category": "identity",
+      "risk_tier": "high",
+      "reversible": false,
+      "max_autonomy": 3,
+      "connector": "iam"
+    },
+    "revoke_sessions": {
+      "category": "identity",
+      "risk_tier": "medium",
+      "reversible": true,
+      "max_autonomy": 3,
+      "connector": "iam"
+    },
+    "deploy_detection_rule": {
+      "category": "engineering",
+      "risk_tier": "medium",
+      "reversible": true,
+      "max_autonomy": 3,
+      "connector": "siem"
+    },
+    "open_patch_request": {
+      "category": "workflow",
+      "risk_tier": "low",
+      "reversible": true,
+      "max_autonomy": 4,
+      "connector": "ticketing"
+    },
+    "hold_payment": {
+      "category": "business",
+      "risk_tier": "critical",
+      "reversible": false,
+      "max_autonomy": 3,
+      "connector": "none"
+    },
+    "disable_edr": {
+      "category": "prohibited",
+      "risk_tier": "critical",
+      "reversible": false,
+      "max_autonomy": 0,
+      "connector": "none"
+    },
+    "delete_logs": {
+      "category": "prohibited",
+      "risk_tier": "critical",
+      "reversible": false,
+      "max_autonomy": 0,
+      "connector": "none"
+    },
+    "modify_firewall_policy": {
+      "category": "prohibited",
+      "risk_tier": "critical",
+      "reversible": false,
+      "max_autonomy": 0,
+      "connector": "none"
+    },
+    "grant_privilege": {
+      "category": "prohibited",
+      "risk_tier": "critical",
+      "reversible": false,
+      "max_autonomy": 0,
+      "connector": "none"
+    },
+    "declare_major_incident": {
+      "category": "business",
+      "risk_tier": "critical",
+      "reversible": false,
+      "max_autonomy": 3,
+      "connector": "none"
+    },
+    "regulatory_notification": {
+      "category": "business",
+      "risk_tier": "critical",
+      "reversible": false,
+      "max_autonomy": 3,
+      "connector": "none"
+    },
+    "attribution_statement": {
+      "category": "business",
+      "risk_tier": "high",
+      "reversible": false,
+      "max_autonomy": 3,
+      "connector": "none"
+    },
+    "block_network_segment": {
+      "category": "containment",
+      "risk_tier": "critical",
+      "reversible": true,
+      "max_autonomy": 3,
+      "connector": "firewall"
+    }
+  },
+  "human_only_actions": [
+    "reset_credentials",
+    "hold_payment",
+    "disable_edr",
+    "delete_logs",
+    "modify_firewall_policy",
+    "grant_privilege",
+    "declare_major_incident",
+    "regulatory_notification",
+    "attribution_statement"
+  ],
+  "agent_tool_permissions": {
+    "triage-agent": [
+      "read_alert",
+      "read_asset_inventory"
+    ],
+    "enrichment-agent": [
+      "read_cti",
+      "read_tip",
+      "enrich_indicator"
+    ],
+    "attack-agent": [
+      "read_kb"
+    ],
+    "phishing-agent": [
+      "read_email",
+      "read_cti"
+    ],
+    "hunt-agent": [
+      "read_siem",
+      "read_kb"
+    ],
+    "vuln-agent": [
+      "read_vuln_scan",
+      "read_kev",
+      "read_asset_inventory"
+    ],
+    "response-agent": [
+      "propose_action"
+    ],
+    "reporting-agent": [
+      "read_case"
+    ]
+  },
+  "approvers": {
+    "analyst.tessa": {
+      "name": "Tessa (SOC L2)",
+      "roles": [
+        "soc_l2"
+      ]
+    },
+    "lead.morgan": {
+      "name": "Morgan (SOC Lead)",
+      "roles": [
+        "soc_l2",
+        "soc_lead"
+      ]
+    },
+    "iam.priya": {
+      "name": "Priya (IAM Owner)",
+      "roles": [
+        "iam_owner"
+      ]
+    },
+    "treasury.daniel": {
+      "name": "Daniel (Business Owner, Payments & Core Banking)",
+      "roles": [
+        "business_owner"
+      ]
+    },
+    "deteng.sam": {
+      "name": "Sam (Detection Engineer)",
+      "roles": [
+        "detection_engineer"
+      ]
+    }
+  },
+  "approval_roles": {
+    "default": [
+      "soc_l2"
+    ],
+    "disable_account": [
+      "soc_l2",
+      "iam_owner"
+    ],
+    "revoke_sessions": [
+      "soc_l2"
+    ],
+    "isolate_host": [
+      "soc_l2"
+    ],
+    "deploy_detection_rule": [
+      "detection_engineer"
+    ],
+    "crown_jewel": [
+      "soc_lead",
+      "business_owner"
+    ],
+    "block_network_segment": [
+      "soc_lead"
+    ]
+  },
+  "ai_service_account": "soc-agent"
+}

@@ -1,0 +1,7 @@
+{
+  "_note": "Small offline excerpt for the demo. Verify against the live CISA KEV catalog before citing.",
+  "vulnerabilities": {
+    "CVE-2023-4966": {"vendor": "Citrix", "product": "NetScaler ADC and NetScaler Gateway", "name": "Session token information disclosure ('Citrix Bleed')", "cvss": 9.4, "date_added": "2023-10-18", "known_ransomware_use": true},
+    "CVE-2021-34527": {"vendor": "Microsoft", "product": "Windows Print Spooler", "name": "Remote code execution ('PrintNightmare')", "cvss": 8.8, "date_added": "2021-11-03", "known_ransomware_use": null}
+  }
+}

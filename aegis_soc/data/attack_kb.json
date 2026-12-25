@@ -1,0 +1,26 @@
+{
+  "_note": "Curated offline subset of MITRE ATT&CK Enterprise and MITRE ATLAS used for retrieval-augmented mapping. IDs verified against attack.mitre.org / atlas.mitre.org before citing.",
+  "techniques": {
+    "T1566.002": {"name": "Phishing: Spearphishing Link", "tactic": "Initial Access", "keywords": "phishing email link url credential harvest login page mailbox suspended session expired lure", "detection": "Email gateway URL detonation, newly registered domain checks, proxy logs for clicks on reported URLs."},
+    "T1566.001": {"name": "Phishing: Spearphishing Attachment", "tactic": "Initial Access", "keywords": "phishing attachment macro document invoice malicious file", "detection": "Attachment sandboxing, Office child-process monitoring."},
+    "T1078":     {"name": "Valid Accounts", "tactic": "Defense Evasion, Persistence, Privilege Escalation, Initial Access", "keywords": "valid account stolen credentials successful login sign-in signin unusual location new ip never seen new country new asn impossible travel", "detection": "Sign-in anomaly analytics, impossible travel, new device and ASN baselines."},
+    "T1621":     {"name": "Multi-Factor Authentication Request Generation", "tactic": "Credential Access", "keywords": "mfa push fatigue bombing repeated mfa prompts approve", "detection": "Count MFA denials followed by an approval within a short window."},
+    "T1557":     {"name": "Adversary-in-the-Middle", "tactic": "Credential Access, Collection", "keywords": "adversary in the middle aitm reverse proxy session cookie token theft evilginx", "detection": "Token replay from new IP/ASN, sign-ins via known AiTM infrastructure."},
+    "T1110.003": {"name": "Brute Force: Password Spraying", "tactic": "Credential Access", "keywords": "password spraying many accounts few passwords failed logins vpn distributed ips", "detection": "Failed logons across many accounts from many sources against one service."},
+    "T1133":     {"name": "External Remote Services", "tactic": "Persistence, Initial Access", "keywords": "vpn gateway remote access external remote service citrix", "detection": "Monitor VPN/remote-access authentication and session anomalies."},
+    "T1190":     {"name": "Exploit Public-Facing Application", "tactic": "Initial Access", "keywords": "exploit public facing application internet facing vulnerability cve web gateway", "detection": "WAF/IDS signatures, patch-level tracking, anomalous requests to exposed services."},
+    "T1059.001": {"name": "Command and Scripting Interpreter: PowerShell", "tactic": "Execution", "keywords": "powershell powershell.exe encoded command enc encodedcommand base64 script execution", "detection": "PowerShell script block logging (4104), encoded command-line detection."},
+    "T1053.005": {"name": "Scheduled Task/Job: Scheduled Task", "tactic": "Execution, Persistence, Privilege Escalation", "keywords": "scheduled task schtasks persistence logon trigger", "detection": "Event 4698 task creation; schtasks.exe with suspicious actions."},
+    "T1003.001": {"name": "OS Credential Dumping: LSASS Memory", "tactic": "Credential Access", "keywords": "lsass access credential dumping mimikatz memory handle", "detection": "Sysmon event 10 on lsass.exe with suspicious access masks; EDR credential-theft alerts."},
+    "T1021.001": {"name": "Remote Services: Remote Desktop Protocol", "tactic": "Lateral Movement", "keywords": "rdp remote desktop lateral movement 3389", "detection": "Unusual RDP source-destination pairs; 4624 logon type 10."},
+    "T1071.001": {"name": "Application Layer Protocol: Web Protocols", "tactic": "Command and Control", "keywords": "c2 beacon https http command and control callback", "detection": "Beaconing analytics, connections to low-reputation infrastructure."},
+    "T1486":     {"name": "Data Encrypted for Impact", "tactic": "Impact", "keywords": "ransomware encryption encrypted files ransom note", "detection": "Mass file-modification and entropy spikes; canary files."},
+    "T1490":     {"name": "Inhibit System Recovery", "tactic": "Impact", "keywords": "vssadmin delete shadows backup deletion ransomware precursor", "detection": "vssadmin/wbadmin/bcdedit command-line monitoring."},
+    "T1070.001": {"name": "Indicator Removal: Clear Windows Event Logs", "tactic": "Defense Evasion", "keywords": "clear event logs wevtutil security log cleared 1102", "detection": "Event 1102 / 104; wevtutil cl usage."},
+    "T1567.002": {"name": "Exfiltration Over Web Service: Exfiltration to Cloud Storage", "tactic": "Exfiltration", "keywords": "exfiltration cloud storage upload large https transfer file sharing", "detection": "Large outbound transfers to cloud storage from servers."}
+  },
+  "atlas": {
+    "AML.T0051": {"name": "LLM Prompt Injection", "tactic": "Initial Access / Execution (ATLAS)", "keywords": "prompt injection ignore previous instructions system prompt override hidden instruction", "detection": "Untrusted-input classification, instruction/data separation, output and tool-call validation."},
+    "AML.T0020": {"name": "Poison Training Data", "tactic": "Resource Development (ATLAS)", "keywords": "poison data poisoned threat intelligence feed false indicators manipulation", "detection": "Source provenance, corroboration requirements, allowlist conflict checks."}
+  }
+}

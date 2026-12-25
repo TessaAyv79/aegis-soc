@@ -1,0 +1,22 @@
+{
+  "assets": {
+    "WS-RET-0142":  {"type": "workstation", "owner": "m.ross",  "business_unit": "Retail Banking", "criticality": 2, "crown_jewel": false, "internet_facing": false},
+    "WS-TRS-0007":  {"type": "workstation", "owner": "j.chen",  "business_unit": "Treasury",       "criticality": 4, "crown_jewel": false, "internet_facing": false},
+    "CBS-APP-01":   {"type": "server", "role": "Core banking application server", "business_unit": "Core Banking", "criticality": 5, "crown_jewel": true, "internet_facing": false},
+    "SWIFT-GW-01":  {"type": "server", "role": "SWIFT messaging gateway", "business_unit": "Payments", "criticality": 5, "crown_jewel": true, "internet_facing": false},
+    "VPN-GW-01":    {"type": "appliance", "role": "Remote access gateway (NetScaler ADC/Gateway)", "business_unit": "IT", "criticality": 4, "crown_jewel": false, "internet_facing": true, "product": "Citrix NetScaler ADC"},
+    "PRN-SRV-03":   {"type": "server", "role": "Internal print server (Windows Print Spooler)", "business_unit": "IT", "criticality": 1, "crown_jewel": false, "internet_facing": false, "product": "Windows Print Spooler"},
+    "MAIL-GW-01":   {"type": "appliance", "role": "Secure email gateway", "business_unit": "IT", "criticality": 3, "crown_jewel": false, "internet_facing": true}
+  },
+  "identities": {
+    "m.ross":  {"display": "M. Ross",  "department": "Retail Banking", "privileged": false},
+    "j.chen":  {"display": "J. Chen",  "department": "Treasury (SWIFT operator)", "privileged": true},
+    "a.khan":  {"display": "A. Khan",  "department": "Retail Banking", "privileged": false},
+    "svc-backup": {"display": "Backup service account", "department": "IT", "privileged": true}
+  },
+  "allowlist": {
+    "domains": ["paynet-clearing.example", "northbridge.example", "swift-gw.northbridge.example", "login.microsoftonline.com", "update.microsoft.com"],
+    "ip_prefixes": ["10.", "192.168."],
+    "reason": "Critical third parties and internal infrastructure. Blocking these would halt payments or authentication."
+  }
+}

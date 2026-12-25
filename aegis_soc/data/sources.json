@@ -1,0 +1,15 @@
+{
+  "_note": "All sources are simulated for this coursework. Reliability uses the Admiralty (NATO) A-F scale.",
+  "sources": {
+    "GovCERT-CA":     {"type": "government CERT advisory feed", "reliability": "A", "trusted": true},
+    "FinISAC-share":  {"type": "financial-sector ISAC sharing (TLP:AMBER)", "reliability": "B", "trusted": true},
+    "VendorX-TI":     {"type": "commercial threat intelligence feed", "reliability": "B", "trusted": true},
+    "OSINT-community":{"type": "open community blocklist", "reliability": "C", "trusted": true},
+    "PasteScraper":   {"type": "automated paste-site scraper", "reliability": "E", "trusted": false},
+    "internal-SIEM":  {"type": "Northbridge SIEM telemetry", "reliability": "A", "trusted": true},
+    "internal-EDR":   {"type": "Northbridge EDR telemetry", "reliability": "A", "trusted": true},
+    "internal-EmailGW": {"type": "Northbridge email gateway", "reliability": "A", "trusted": true},
+    "internal-VulnScan": {"type": "Northbridge vulnerability scanner", "reliability": "A", "trusted": true},
+    "CISA-KEV":       {"type": "CISA Known Exploited Vulnerabilities catalog (offline snapshot)", "reliability": "A", "trusted": true}
+  }
+}
