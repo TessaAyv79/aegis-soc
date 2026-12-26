@@ -6,8 +6,7 @@ AI agents investigate every alert, but they may only execute low-risk, reversibl
 actions. Everything with high impact goes to accountable humans. Broad autonomous containment is
 prohibited by policy.
 
-> Graduate project, Humber Polytechnic, 2026. *Northbridge Financial*, its people, assets and
-> indicators are fictional.
+> *Northbridge Financial*, its people, assets and indicators are fictional.
 
 ## Highlights
 
