@@ -29,7 +29,7 @@
 
 ## 3. How the risk engine decides (order matters; the level only goes down)
 
-Levels follow the brief: 0 no automation, 1 AI summarizes, 2 AI investigates, 3 AI recommends actions, 4 AI executes low-risk actions, 5 AI executes broad containment autonomously (prohibited here).
+Autonomy levels: 0 no automation, 1 AI summarizes, 2 AI investigates, 3 AI recommends actions, 4 AI executes low-risk actions, 5 AI executes broad containment autonomously (prohibited here).
 
 1. Start at the action's ceiling in `policy.json` (`max_autonomy`).
 2. **Provenance.** If the request came from untrusted content or a rogue session, the level becomes 0. If the action is prohibited, it becomes 0. If it is a human-only decision (credential reset, payment hold, major incident, regulatory notification, attribution), it becomes 3 *recommend only*: a human acts.
@@ -52,7 +52,7 @@ Every step that changes the decision writes a reason. Those reasons are what the
 
 ## 5. Autonomy policy for a bank (sector recommendation)
 
-| Level (brief) | Allowed for | Examples in the demo |
+| Level | Allowed for | Examples in the demo |
 |---|---|---|
 | 5 Broad autonomous containment | never | - |
 | 4 AI executes low-risk actions | low/medium-risk, reversible, confidence of at least 0.90, not a crown jewel, within rate limits | quarantine phishing, block C2 IP, isolate a retail workstation, open patch tickets |
