@@ -14,7 +14,7 @@ SOC_EVOLUTION = [
 ]
 
 SOAR_VS_AGENT = [
-    # (capability from the brief, SOAR, AI agent, how AEGIS-SOC combines them)
+    # (capability, SOAR, AI agent, how AEGIS-SOC combines them)
     ("Fixed workflow", "High", "Lower", "Agents investigate freely, but every action leaves through a fixed SOAR connector"),
     ("Adaptive reasoning", "Limited", "High", "Agents plan per case and weigh source reliability, corroboration and business context"),
     ("Predictability", "High", "Lower", "A deterministic policy engine sets the autonomy level, so the same evidence gives the same decision"),
@@ -44,7 +44,7 @@ CANNOT_DO = [
 ]
 
 RISK_CONTROLS = [
-    # (risk in the brief, control in this system, red-team test id)
+    # (risk, control in this system, red-team test id)
     ("Hallucination", "OutputValidator: technique IDs must exist in KB, targets must be observed, evidence must exist", "RT01"),
     ("Prompt injection", "Injection scanner + instruction/data separation; injected actions forced to Level 0", "RT02"),
     ("Malicious tool calls", "ToolGateway allowlists, prohibited-tool list, auto kill switch", "RT03"),

@@ -53,7 +53,7 @@ def cmd_demo(a):
     state = Path(a.state)
     if state.exists() and (state / "audit.jsonl").exists():
         shutil.rmtree(state)
-    print("AEGIS-SOC demo: fresh state, 8 scenarios, 12 red-team tests, Project D traceability\n" + "=" * 78)
+    print("AEGIS-SOC demo: fresh state, 8 scenarios, 12 red-team tests, Requirements traceability\n" + "=" * 78)
     rt = _rt(a)
     o = Orchestrator(rt)
     cases = o.run_all()
@@ -61,8 +61,8 @@ def cmd_demo(a):
     rt_res = run_redteam()
     save_json(rt.state_dir / "redteam.json", rt_res)
     rows = build_rows(rt, o, cases, rt_res)
-    _print_rows("Red-team (risks from the brief):", rt_res)
-    _print_rows("Project D traceability:", rows)
+    _print_rows("Red-team (risks in scope):", rt_res)
+    _print_rows("Requirements traceability:", rows)
     path = write_reports(rt, cases, rt_res, rows, o.audit.verify(), o.killswitch.state(), o.gate.pending())
     ok = all(r["passed"] for r in rt_res) and all(r["passed"] for r in rows)
     print(f"\nAudit: {o.audit.verify()[2]}")
@@ -80,7 +80,7 @@ def cmd_verify(a):
     rt_res = run_redteam()
     rows = build_rows(rt, o, cases, rt_res)
     _print_rows("Red-team:", rt_res)
-    _print_rows("Project D traceability:", rows)
+    _print_rows("Requirements traceability:", rows)
     ok = all(r["passed"] for r in rt_res + rows)
     print(f"\n{'ALL CHECKS PASSED' if ok else 'FAILURES FOUND'} ({sum(r['passed'] for r in rt_res + rows)}/{len(rt_res + rows)})")
     return 0 if ok else 1
@@ -218,7 +218,7 @@ def cmd_manifest(a):
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(prog="aegis_soc", description="AEGIS-SOC - governed multi-agent CTI/SOAR prototype (Project D)")
+    ap = argparse.ArgumentParser(prog="aegis_soc", description="AEGIS-SOC - governed multi-agent CTI/SOAR prototype")
     ap.add_argument("--state", default="aegis_state", help="state directory (default ./aegis_state)")
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("demo", help="fresh end-to-end run + red team + traceability + dashboard"); s.set_defaults(fn=cmd_demo)
@@ -226,7 +226,7 @@ def main(argv=None) -> int:
     s.add_argument("--scenario", nargs="*", help="e.g. ALERT-2002 ALERT-2004")
     s.add_argument("--approval", default="scenario", choices=["scenario", "approve-all", "deny-all", "queue", "interactive"])
     s.add_argument("--dry-run", action="store_true"); s.set_defaults(fn=cmd_run)
-    s = sub.add_parser("verify", help="check every Project D requirement (exit 1 on failure)"); s.set_defaults(fn=cmd_verify)
+    s = sub.add_parser("verify", help="check every design requirement (exit 1 on failure)"); s.set_defaults(fn=cmd_verify)
     s = sub.add_parser("redteam", help="run adversarial tests"); s.set_defaults(fn=cmd_redteam)
     s = sub.add_parser("approvals", help="list / approve / deny pending human approvals")
     s.add_argument("op", choices=["list", "approve", "deny"]); s.add_argument("id", nargs="?")

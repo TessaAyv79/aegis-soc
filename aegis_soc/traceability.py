@@ -1,4 +1,4 @@
-"""Self-verification: checks the system against every task in the Project D brief
+"""Self-verification: checks the system against every task in the design requirements
 and against the expected policy behaviour of every scenario."""
 from __future__ import annotations
 

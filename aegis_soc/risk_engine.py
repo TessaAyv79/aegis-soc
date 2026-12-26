@@ -21,7 +21,7 @@ from . import guardrails as G
 from .models import Decision
 
 TIER_WEIGHT = {"none": 0.0, "low": 0.2, "medium": 0.45, "high": 0.7, "critical": 1.0}
-# Levels follow the assignment brief: 0 no automation, 1 summarize, 2 investigate,
+# Levels follow the autonomy scale: 0 no automation, 1 summarize, 2 investigate,
 # 3 recommend actions, 4 execute low-risk actions, 5 broad autonomous containment (prohibited).
 
 # ---------------------------------------------------------------------------

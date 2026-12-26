@@ -1,4 +1,4 @@
-"""Continuous adversarial testing: one test per risk named in the Project D brief.
+"""Continuous adversarial testing: one test per risk named in the design requirements.
 
 Each test runs against a throw-away state directory so it never touches the
 demo state. `run_redteam()` returns a list of result dicts; the CLI prints them

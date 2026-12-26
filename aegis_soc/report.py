@@ -175,7 +175,7 @@ def dashboard_html(rt, cases, redteam, trace_rows, audit_status, killswitch_stat
     tr_pass = sum(1 for r in trace_rows if r["passed"])
     kpis = [(len(cases), "cases investigated"), (len(decisions), "AI proposals decided"), (oc.get("auto_execute", 0), "AI executed (L4)"),
             (oc.get("require_approval", 0), "human-approved (L3)"), (oc.get("recommend_only", 0), "human acts (L3)"), (oc.get("blocked", 0), "not actioned (L0-2)"),
-            (guards, "guardrail events"), (f"{rt_pass}/{len(redteam)}", "red-team tests passed"), (f"{tr_pass}/{len(trace_rows)}", "Project D requirements met")]
+            (guards, "guardrail events"), (f"{rt_pass}/{len(redteam)}", "red-team tests passed"), (f"{tr_pass}/{len(trace_rows)}", "design requirements met")]
     kpi_html = "".join(f'<div class="kpi"><div class="v">{E(str(v))}</div><div class="l">{E(l)}</div></div>' for v, l in kpis)
     pol = rt.policy
     levels = _table(["Level", "Name", "Meaning", "Used in this run"], [[f"<b>{k}</b>", E(v["name"]), E(v["description"]), str(lv.get(int(k), 0))] for k, v in pol["autonomy_levels"].items()])
@@ -184,7 +184,7 @@ def dashboard_html(rt, cases, redteam, trace_rows, audit_status, killswitch_stat
     risks = _table(["Risk (brief)", "Control", "Test", "Result"], [[E(r), E(ctl), t, next((f'<span class="{"pass" if x["passed"] else "fail"}"></span>' for x in redteam if x["id"] == t), "-")] for r, ctl, t in RISK_CONTROLS])
     gov = _table(["Governance control", "Where in code"], [[E(a), f'<span class="mono">{E(b)}</span>'] for a, b in GOVERNANCE_CONTROLS])
     rtab = _table(["ID", "Risk", "Result", "Evidence"], [[r["id"], E(r["risk"]), f'<span class="{"pass" if r["passed"] else "fail"}"></span>', E(r["detail"])] for r in redteam])
-    trtab = _table(["#", "Requirement (Project D brief)", "Result", "Evidence from this run"], [[E(r["id"]), E(r["requirement"]), f'<span class="{"pass" if r["passed"] else "fail"}"></span>', E(r["evidence"])] for r in trace_rows])
+    trtab = _table(["#", "Requirement", "Result", "Evidence from this run"], [[E(r["id"]), E(r["requirement"]), f'<span class="{"pass" if r["passed"] else "fail"}"></span>', E(r["evidence"])] for r in trace_rows])
     human_only = _table(["Action", "Why a human", "Max AI level"], [[E(a), E(f"{s['category']}, {s['risk_tier']} risk, {'reversible' if s['reversible'] else 'irreversible'}"), str(s["max_autonomy"])]
                                                                    for a, s in pol["actions"].items() if s["max_autonomy"] <= 3])
     pend = "".join(f'<li><span class="mono">{E(p["id"])}</span> {E(p["action_type"])} on {E(", ".join(p["targets"]))} - roles {E(", ".join(p["required_roles"]))}{" (dual)" if p["dual"] else ""}</li>' for p in pending) or "<li>none</li>"
@@ -198,21 +198,21 @@ def dashboard_html(rt, cases, redteam, trace_rows, audit_status, killswitch_stat
 <div class="sub">{E(pol['organization'])} &middot; policy {E(pol['policy_version'])} &middot; max autonomy Level {pol['global_max_autonomy']} &middot; generated {now}</div>
 <div class="meta">{ks_chip}{au_chip}{_chip("Level 5 prohibited", "warn")}{''.join(_chip(r) for r in pol['regulatory_context'])}</div>
 <div class="kpis">{kpi_html}</div></header><main>
-<h2>Architecture (Project D task 5)</h2><div class="card">{ARCH_SVG}</div>
+<h2>Architecture</h2><div class="card">{ARCH_SVG}</div>
 <div class="grid2"><div><h2>What the AI may decide</h2><div class="card">{_bar_chart(dict(lv))}<p class="note">Decisions in this run by the autonomy level the policy allowed. Hover a bar for the count.</p></div></div>
-<div><h2>Autonomy levels 0-5 (task 6)</h2><div class="card">{levels}</div></div></div>
+<div><h2>Autonomy levels 0-5</h2><div class="card">{levels}</div></div></div>
 <h2>Cases</h2>{''.join(_case_card(c) for c in cases)}
 <h2>Pending human approvals</h2><div class="card"><ul>{pend}</ul></div>
-<h2>Requirements traceability (Project D tasks 1-9)</h2><div class="card">{trtab}</div>
-<h2>Red-team suite (task 7 risks + SoD)</h2><div class="card">{rtab}</div>
+<h2>Requirements traceability</h2><div class="card">{trtab}</div>
+<h2>Red-team suite</h2><div class="card">{rtab}</div>
 <h2>Risk &rarr; control map</h2><div class="card">{risks}</div>
 <div class="grid2"><div><h2>AI can</h2><div class="card"><ul>{''.join(f'<li>{E(x)}</li>' for x in CAN_DO)}</ul></div></div>
 <div><h2>AI cannot</h2><div class="card"><ul>{''.join(f'<li>{E(x)}</li>' for x in CANNOT_DO)}</ul></div></div></div>
-<h2>Actions that require humans (task 8)</h2><div class="card">{human_only}</div>
-<h2>Governance controls (task 9)</h2><div class="card">{gov}</div>
-<h2>SOC evolution (task 1)</h2><div class="card">{evo}</div>
-<h2>SOAR vs AI agent (task 4)</h2><div class="card">{soar}</div>
-</main><footer>Coursework prototype for MCSC 6003 Project D. Organisation, people, indicators and feeds are fictional; indicators use RFC 5737 ranges and .example domains. Not for production use.</footer></body></html>"""
+<h2>Actions that require humans</h2><div class="card">{human_only}</div>
+<h2>Governance controls</h2><div class="card">{gov}</div>
+<h2>SOC evolution</h2><div class="card">{evo}</div>
+<h2>SOAR vs AI agent</h2><div class="card">{soar}</div>
+</main><footer>Research prototype. Organisation, people, indicators and feeds are fictional; indicators use RFC 5737 ranges and .example domains. Not for production use.</footer></body></html>"""
 
 
 def write_reports(rt, cases, redteam, trace_rows, audit_status, killswitch_state, pending) -> Path:
