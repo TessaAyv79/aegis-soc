@@ -1,4 +1,8 @@
+<img src="https://tessaayv79.github.io/assets/art/aegis-soc.svg" width="100%" alt="Alerts flow through agents. Low-risk actions run, the rest go to a person.">
+
 # AEGIS-SOC
+
+[Project brief (PDF)](https://tessaayv79.github.io/briefs/aegis-soc.pdf) · [Portfolio](https://tessaayv79.github.io)
 
 **A governed multi-agent security operations prototype for a regulated bank.**
 
