@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AEGIS-SOC Operator Console</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#0b1220;--panel:#111a2e;--panel2:#16213a;--line:#24314f;--text:#e6ecf7;--muted:#93a1bd;--accent:#4f8cff;
+--l0:#6b7280;--l3:#f5a524;--l4:#22c55e;--red:#ef4444;--amber:#f5a524;--green:#22c55e;--violet:#a78bfa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 "Segoe UI",system-ui,sans-serif}
+header{display:flex;align-items:center;gap:16px;padding:10px 20px;background:#0a101d;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px}
+.logo{width:30px;height:34px;background:linear-gradient(160deg,#4f8cff,#2a4fa8);clip-path:polygon(50% 0,100% 18%,92% 70%,50% 100%,8% 70%,0 18%);display:grid;place-items:center;font-weight:800}
+.sub{color:var(--muted);font-weight:400;font-size:12px}
+.pills{display:flex;gap:8px;margin-left:auto;align-items:center}
+.pill{white-space:nowrap;padding:4px 10px;border-radius:999px;font-size:12px;border:1px solid var(--line);background:var(--panel)}
+.ok{color:var(--green);border-color:#1f5f3a}.bad{color:#fff;background:var(--red);border-color:var(--red)}.warn{color:var(--amber);border-color:#6b4f12}
+select,input,button,textarea{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+button{cursor:pointer;background:var(--accent);border-color:var(--accent);font-weight:600}button.ghost{background:transparent;border-color:var(--line)}
+button.danger{background:var(--red);border-color:var(--red)}button.good{background:#15803d;border-color:#15803d}button:disabled{opacity:.45;cursor:not-allowed}
+nav{display:flex;gap:4px;padding:8px 20px;border-bottom:1px solid var(--line);background:#0d1526;flex-wrap:wrap}
+nav a{padding:7px 14px;border-radius:8px;color:var(--muted);text-decoration:none;cursor:pointer}nav a.on{background:var(--panel2);color:var(--text)}
+nav .badge{background:var(--amber);color:#111;border-radius:999px;padding:0 7px;margin-left:6px;font-size:11px;font-weight:700}
+main{padding:18px 20px;max-width:1500px;margin:auto}
+.grid{display:grid;gap:14px}.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:1000px){.g4,.g3,.g2{grid-template-columns:1fr 1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.card h3{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.kpi{font-size:30px;font-weight:700}.kpi small{font-size:12px;color:var(--muted);font-weight:400;display:block}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12px}tr.click{cursor:pointer}tr.click:hover{background:var(--panel2)}
+.lv{display:inline-block;min-width:34px;text-align:center;border-radius:6px;padding:1px 6px;font-weight:700;font-size:12px;color:#111}
+.o-auto_execute{background:var(--l4)}.o-require_approval{background:var(--l3)}.o-recommend_only{background:var(--violet)}.o-blocked{background:var(--l0);color:#fff}
+.tag{display:inline-block;padding:1px 7px;border-radius:6px;background:var(--panel2);border:1px solid var(--line);font-size:12px;margin:1px}
+.mono{font-family:Consolas,ui-monospace,monospace;font-size:12px}.muted{color:var(--muted)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.flow{display:flex;gap:6px;align-items:stretch;flex-wrap:wrap;margin-top:6px}
+.flow div{flex:1;min-width:120px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px;font-size:12px;text-align:center}
+.flow b{display:block;font-size:13px;margin-bottom:2px}.arrow{flex:0 0 auto!important;min-width:0!important;border:none!important;background:none!important;align-self:center;color:var(--muted)}
+.step{border-left:3px solid var(--accent);padding:6px 10px;margin:8px 0;background:var(--panel2);border-radius:0 8px 8px 0}
+.step .who{font-weight:700;color:var(--accent)}
+pre{white-space:pre-wrap;background:#070c17;border:1px solid var(--line);border-radius:8px;padding:10px;max-height:360px;overflow:auto;margin:0}
+#toast{position:fixed;right:18px;bottom:18px;max-width:520px;padding:12px 16px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);display:none;z-index:20;box-shadow:0 8px 30px #0008}
+#toast.err{border-color:var(--red);background:#3a1218}#toast.okk{border-color:var(--green);background:#0f2b1c}
+.ksbanner{display:none;background:var(--red);color:#fff;padding:8px 20px;font-weight:700}
+.sig{font-size:12px;color:var(--muted)}
+.hidden{display:none}
+.tl{border-left:3px solid var(--line);padding:6px 12px;margin:0 0 6px;background:var(--panel2);border-radius:0 8px 8px 0}
+.tl.human{border-color:var(--violet)}.tl.ai{border-color:#2dd4bf}.tl.refused{border-color:var(--red);background:#2a1218}.tl.sys{border-color:#64748b}.tl.exec{border-color:var(--green)}
+.tl .t{color:var(--muted);font-size:12px;font-family:Consolas,monospace;margin-right:8px}
+.sev-critical{color:#fff;background:var(--red)}.sev-high{color:#111;background:var(--amber)}.sev-medium{color:#111;background:#93c5fd}.sev-info{background:var(--panel2)}
+.files{display:grid;grid-template-columns:320px 1fr;gap:14px}.files a{display:block;padding:5px 8px;border-radius:6px;color:var(--text);text-decoration:none;cursor:pointer}.files a:hover,.files a.on{background:var(--panel2)}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo">A</div><div>AEGIS-SOC Operator Console<div class="sub" id="org">-</div></div></div>
+  <div class="pills">
+    <span class="pill" id="p-ks">Kill switch: -</span>
+    <span class="pill" id="p-audit">Audit chain: -</span>
+    <span class="pill" id="p-int">Policy signature: -</span>
+    <label class="muted" style="white-space:nowrap">Acting as</label><select id="who" style="max-width:240px"></select>
+  </div>
+</header>
+<div class="ksbanner" id="ksbanner">KILL SWITCH ENGAGED: all automatic actions are halted. Every AI action becomes a recommendation until a SOC lead releases it.</div>
+<nav id="nav"></nav>
+<main id="main"></main>
+<div id="toast"></div>
+<script>
+const TOKEN="__TOKEN__";
+let S=null,USERS=[],TAB="overview",OPEN=null;
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const OUT={auto_execute:["AUTO","L4 executed by AI"],require_approval:["HUMAN","L3 needs approval"],recommend_only:["RECOMM","L3 human must act"],blocked:["BLOCK","L0 refused"]};
+function toast(msg,kind){const t=$("#toast");t.textContent=msg;t.className=kind||"";t.style.display="block";clearTimeout(t._h);t._h=setTimeout(()=>t.style.display="none",kind==="err"?9000:6000)}
+async function get(u){const r=await fetch(u);return r.json()}
+async function post(u,b){const r=await fetch(u,{method:"POST",headers:{"Content-Type":"application/json","X-Aegis-Token":TOKEN},body:JSON.stringify({...b,user:$("#who").value})});
+ const j=await r.json();if(!r.ok){toast(j.error||"error","err");throw j}return j}
+function me(){return USERS.find(u=>u.id===$("#who").value)||{roles:[]}}
+
+const TABS=[["overview","Overview"],["oversight","Oversight"],["timeline","What happened"],["cases","Cases & agent activity"],["approvals","Approval queue"],["actions","Actions & rollback"],["audit","Audit log"],["controls","Controls"],["files","Log files"],["policy","Policy"]];
+function nav(){const pend=S?S.approvals.filter(a=>a.status==="pending").length:0;
+ $("#nav").innerHTML=TABS.map(([k,l])=>`<a class="${k===TAB?"on":""}" data-t="${k}">${l}${k==="approvals"&&pend?`<span class="badge">${pend}</span>`:""}</a>`).join("");
+ document.querySelectorAll("nav a").forEach(a=>a.onclick=()=>{TAB=a.dataset.t;OPEN=null;render()})}
+
+function header(){
+ $("#org").textContent=`${S.organization} - policy ${S.policy_version} - localhost demo, simulated connectors`;
+ const ks=S.killswitch.engaged;$("#p-ks").className="pill "+(ks?"bad":"ok");$("#p-ks").textContent="Kill switch: "+(ks?"ENGAGED":"off");
+ $("#ksbanner").style.display=ks?"block":"none";
+ const kst=document.getElementById("ksstat");if(kst)kst.innerHTML=`Status: <b style="color:${ks?"var(--red)":"var(--green)"}">${ks?"ENGAGED by "+esc(S.killswitch.by):"off"}</b> ${S.killswitch.reason?`<span class="muted">(${esc(S.killswitch.reason)})</span>`:""}`;
+ $("#p-audit").className="pill "+(S.audit.ok?"ok":"bad");$("#p-audit").textContent=S.audit.ok?`Audit chain: intact (${S.audit.records})`:"Audit chain: TAMPERED";
+ $("#p-int").className="pill "+(S.integrity.ok?"ok":"bad");$("#p-int").textContent=S.integrity.ok?"Policy signature: valid":"Policy signature: FAILED"}
+
+async function refresh(){S=await get("/api/state");header();nav();if(!OPEN&&["overview","approvals","actions"].includes(TAB))render()}
+async function render(){nav();const m=$("#main");
+ if(TAB==="overview")m.innerHTML=overview();
+ if(TAB==="cases")m.innerHTML=OPEN?await caseView(OPEN):cases();
+ if(TAB==="approvals")m.innerHTML=approvals();
+ if(TAB==="actions")m.innerHTML=actions();
+ if(TAB==="audit")m.innerHTML=await audit();
+ if(TAB==="controls")m.innerHTML=controls();
+ if(TAB==="policy")m.innerHTML=await policy();
+ if(TAB==="oversight")m.innerHTML=await oversight();
+ if(TAB==="timeline")m.innerHTML=await timeline();
+ if(TAB==="files")m.innerHTML=await files();
+ if(S)header();
+ bind()}
+
+function overview(){const t=S.totals,pend=S.approvals.filter(a=>a.status==="pending").length;
+ const active=S.actions.filter(a=>a.active).length;
+ if(!S.cases.length)return `<div class="card"><h3>No cases yet</h3><p>Open <b>Controls</b> and run a scenario. Choose <b>queue</b> mode to decide the approvals yourself in this console.</p><button data-go="controls">Go to Controls</button></div>`;
+ return `<div class="grid g4">
+ <div class="card"><h3>Cases investigated</h3><div class="kpi">${S.cases.length}<small>by the multi-agent pipeline</small></div></div>
+ <div class="card"><h3>Executed by AI (L4)</h3><div class="kpi" style="color:var(--green)">${t.auto_execute||0}<small>low-risk, reversible, high confidence</small></div></div>
+ <div class="card"><h3>Waiting for humans</h3><div class="kpi" style="color:var(--amber)">${pend}<small>in the approval queue (L3)</small></div></div>
+ <div class="card"><h3>Blocked / recommend-only</h3><div class="kpi">${(t.blocked||0)} / ${(t.recommend_only||0)}<small>refused (L0) / a human must act</small></div></div></div>
+ <div class="card" style="margin-top:14px"><h3>How a decision flows</h3><div class="flow">
+ <div><b>Feeds + SIEM + XDR + TIP</b>alert arrives</div><div class="arrow">&#8594;</div>
+ <div><b>AI agents</b>triage, enrich, ATT&amp;CK, IOC score</div><div class="arrow">&#8594;</div>
+ <div><b>Risk &amp; confidence engine</b>policy picks level 0-5 (can only lower)</div><div class="arrow">&#8594;</div>
+ <div><b>Human approval</b>RBAC, maker-checker, 60-min TTL</div><div class="arrow">&#8594;</div>
+ <div><b>SOAR</b>only component that acts, gives rollback token</div><div class="arrow">&#8594;</div>
+ <div><b>Audit chain</b>every step hashed</div></div></div>
+ <div class="grid g2" style="margin-top:14px">
+ <div class="card"><h3>Latest cases</h3>${caseTable(S.cases.slice(-8))}</div>
+ <div class="card"><h3>Live state of the (simulated) defences</h3>${connectors()}<p class="muted">Active rollback tokens: ${active}</p></div></div>`}
+
+function connectors(){const c=S.connectors||{};const rows=[];for(const [k,v] of Object.entries(c))for(const [b,arr] of Object.entries(v))if(arr.length)rows.push([k,b.replace(/_/g," "),arr]);
+ if(!rows.length)return `<p class="muted">Nothing changed yet.</p>`;
+ return `<table><tr><th>Connector</th><th>What</th><th>Items</th></tr>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${r[2].map(x=>`<span class="tag mono">${esc(typeof x==="object"?JSON.stringify(x):x)}</span>`).join("")}</td></tr>`).join("")}</table>`}
+
+function chips(o){return Object.entries(o).map(([k,v])=>`<span class="lv o-${k}">${OUT[k][0]} ${v}</span>`).join(" ")}
+function caseTable(list){return `<table><tr><th>Case</th><th>Situation</th><th>Sev</th><th>ATT&amp;CK</th><th>Decisions</th><th>Conf.</th></tr>${list.map(c=>`<tr class="click" data-case="${esc(c.id)}"><td class="mono">${esc(c.id)}</td><td>${esc(c.title)}</td><td>${esc(c.severity)}</td><td>${c.attack_ids.map(a=>`<span class="tag mono">${esc(a)}</span>`).join("")}</td><td>${chips(c.outcomes)}</td><td>${c.confidence}</td></tr>`).join("")}</table>`}
+function cases(){return `<div class="card"><h3>Cases (click a row to see what every agent did)</h3>${S.cases.length?caseTable(S.cases):'<p class="muted">No cases yet. Run a scenario in Controls.</p>'}</div>`}
+
+async function caseView(id){const c=await get("/api/case/"+encodeURIComponent(id));
+ const ev=Object.values(c.evidence||{});
+ return `<div class="row" style="margin-bottom:10px"><button class="ghost" data-back>&#8592; All cases</button><h2 style="margin:0">${esc(c.id)}: ${esc(c.title)}</h2><button class="ghost" data-tlcase="${esc(c.id)}">What happened (timeline)</button></div>
+ <div class="grid g3"><div class="card"><h3>Context</h3><p>${esc(c.description)}</p><p class="muted">Asset: ${esc(c.asset||"-")} | User: ${esc(c.user||"-")} | Severity ${esc(c.severity)} | Case confidence ${(+c.case_confidence).toFixed(2)}</p>
+ <p>${c.attack_ids.map(a=>`<span class="tag mono">${esc(a)}</span>`).join("")}</p></div>
+ <div class="card"><h3>Evidence (Admiralty rating)</h3>${ev.map(e=>`<div class="sig"><span class="tag">${esc(e.reliability)}${esc(e.credibility)}</span> <b>${esc(e.source)}</b> ${esc(e.kind)}: ${esc(e.text.slice(0,160))}</div>`).join("")||"-"}</div>
+ <div class="card"><h3>Guardrails that fired</h3>${c.guardrail_events.map(g=>`<div class="sig"><span class="tag" style="color:var(--red)">${esc(g.control)}</span> ${esc(g.detail)}</div>`).join("")||'<p class="muted">none</p>'}</div></div>
+ <div class="card" style="margin-top:14px"><h3>Decisions by the risk &amp; confidence engine</h3><table><tr><th>Outcome</th><th>Level</th><th>Action</th><th>Targets</th><th>Conf.</th><th>Risk</th><th>Why (engine reasons)</th></tr>
+ ${c.decisions.map(d=>`<tr><td><span class="lv o-${d.outcome}">${OUT[d.outcome][0]}</span></td><td>L${d.autonomy_level}</td><td class="mono">${esc(d.action_type)}</td><td class="mono">${esc(d.targets.join(", "))}</td><td>${(+d.confidence).toFixed(2)}</td><td>${(+d.risk_score).toFixed(2)}</td><td class="sig">${d.reasons.map(esc).join("<br>")}${d.dual_approval?"<br><b>Dual approval</b>":""}${d.required_roles.length?"<br>Roles: "+esc(d.required_roles.join(", ")):""}</td></tr>`).join("")}</table></div>
+ <div class="grid g2" style="margin-top:14px"><div class="card"><h3>Agent reasoning trace (thought, action, observation)</h3>
+ ${c.trace.map(s=>`<div class="step"><span class="who">${esc(s.agent)}</span><div><b>Thought:</b> ${esc(s.thought)}</div><div><b>Action:</b> <span class="mono">${esc(s.action)}</span></div><div class="muted"><b>Observation:</b> ${esc(s.observation)}</div></div>`).join("")}</div>
+ <div class="card"><h3>What was executed</h3>${c.executions.length?`<table><tr><th>Action</th><th>Target</th><th>Status</th><th>Authorised by</th><th>Rollback</th></tr>${c.executions.map(x=>`<tr><td class="mono">${esc(x.action_type)}</td><td class="mono">${esc(x.target||"")}</td><td>${esc(x.status)}</td><td class="sig">${esc(Array.isArray(x.authorised_by)?x.authorised_by.join(", "):x.authorised_by||x.reason||"")}</td><td class="mono">${esc(x.rollback_token||"")}</td></tr>`).join("")}</table>`:'<p class="muted">Nothing executed.</p>'}
+ <h3 style="margin-top:14px">Analyst brief</h3><pre>${esc(Object.values(c.briefs||{}).join("\n\n")||"-")}</pre></div></div>`}
+
+function approvals(){const pend=S.approvals.filter(a=>a.status==="pending"),done=S.approvals.filter(a=>a.status!=="pending");const u=me();
+ const card=a=>{const exp=new Date(a.expires),mins=Math.round((exp-new Date())/60000);
+ return `<div class="card" style="margin-bottom:12px"><div class="row" style="justify-content:space-between"><div><b class="mono">${esc(a.id)}</b> <span class="lv o-require_approval">L3</span> <b>${esc(a.action_type)}</b> on <span class="mono">${esc(a.targets.join(", "))}</span></div>
+ <div class="row"><span class="pill ${mins<10?"warn":""}">${mins>0?"expires in "+mins+" min":"EXPIRED"}</span>${a.dual?'<span class="pill warn">DUAL approval</span>':""}<span class="pill">needs roles: ${esc(a.required_roles.join(" + "))}</span></div></div>
+ <p><b>Why the agent proposes it:</b> ${esc(a.rationale)}</p><p class="sig">Confidence ${a.confidence} | risk ${a.risk_score} | requested by ${esc(a.requested_by)} | case ${esc(a.case_id)}</p>
+ <p class="sig">Engine: ${a.reasons.map(esc).join(" | ")}</p>
+ <p class="sig">Signatures so far: ${a.signatures.length?a.signatures.map(s=>`<span class="tag">${esc(s)}</span>`).join(""):"none"}</p>
+ <div class="row"><input placeholder="Reason (goes into the audit chain)" data-reason="${esc(a.id)}" style="flex:1"><button class="good" data-approve="${esc(a.id)}">Approve as ${esc(u.id)}</button><button class="danger" data-deny="${esc(a.id)}">Deny</button><button class="ghost" data-tlreq="${esc(a.id)}">Timeline</button></div></div>`};
+ return `<div class="card" style="margin-bottom:12px"><p style="margin:0">You are acting as <b>${esc(u.name)}</b> (${esc(u.roles.join(", "))}). The gate checks your roles, separation of duties and expiry. For dual approval a <b>different</b> person must co-sign: switch "Acting as" at the top and approve again.</p></div>
+ ${pend.length?pend.map(card).join(""):'<div class="card"><p class="muted">No pending approvals. Run a scenario in Controls with mode <b>queue</b>.</p></div>'}
+ <div class="card"><h3>Decided</h3><table><tr><th>Request</th><th>Action</th><th>Targets</th><th>Status</th><th>By</th><th>Reason</th></tr>${done.map(a=>`<tr><td class="mono">${esc(a.id)}</td><td class="mono">${esc(a.action_type)}</td><td class="mono">${esc(a.targets.join(", "))}</td><td>${esc(a.status)}</td><td>${esc((a.approvers||[]).join(", "))}</td><td class="sig">${esc(a.decision_reason||"")}</td></tr>`).join("")}</table></div>`}
+
+function actions(){return `<div class="card"><h3>Executed actions and rollback tokens</h3><p class="muted">Every automatic action is reversible. Only a registered human can roll back.</p>
+ <table><tr><th>Token</th><th>Action</th><th>Target</th><th>Connector</th><th>Case</th><th>State</th><th></th></tr>
+ ${S.actions.slice().reverse().map(a=>`<tr><td class="mono">${esc(a.token)}</td><td class="mono">${esc(a.action_type)}</td><td class="mono">${esc(a.target)}</td><td>${esc(a.connector)}</td><td class="mono">${esc(a.case_id)}</td><td>${a.active?'<span style="color:var(--green)">in place</span>':`rolled back by ${esc(a.rolled_back_by)}`}</td><td>${a.active?`<button class="ghost" data-rb="${esc(a.token)}">Roll back</button>`:""}</td></tr>`).join("")}</table></div>`}
+
+
+const TF={case:"",actor:"",req:"",noise:false};let FILE=null,PRETTY=true;
+function narrate(r){const p=r.payload||{},a=r.actor,tg=x=>esc((x||[]).join(", "));
+ switch(r.type){
+ case "case_opened":return["sys",`Case opened: ${esc(p.title)}. Plan: ${esc((p.plan||[]).map(x=>x.agent).join(" -> "))}`];
+ case "case_closed":return["sys",`Case closed: ${p.decisions} decisions, ${p.executions} executions, ${p.guardrails} guardrail events`];
+ case "agent_step":return["ai",`${esc(a)}: ${esc(p.action)} <span class="muted">- ${esc((p.observation||"").slice(0,160))}</span>`];
+ case "tool_call":return["ai",`${esc(a)} used tool <span class="mono">${esc(p.tool)}</span>${p.target?" on "+esc(p.target):""}`];
+ case "decision":return["ai",`Risk engine: <span class="mono">${esc(p.action_type)}</span> on ${tg(p.targets)} -> <span class="lv o-${p.outcome}">${OUT[p.outcome][0]}</span> L${p.autonomy_level} (conf ${(+p.confidence).toFixed(2)}, risk ${(+p.risk_score).toFixed(2)})`];
+ case "recommendation":return["ai",`AI recommends (a human must act): <span class="mono">${esc(p.action_type)}</span> on ${tg(p.targets)}`];
+ case "approval_requested":return["ai",`AI asked for approval <span class="mono">${esc(p.id)}</span>: ${esc(p.action_type)} on ${tg(p.targets)}. Needs ${esc((p.required_roles||[]).join(" + "))}${p.dual?" (DUAL)":""}`];
+ case "approval_signature":return["human",`<b>${esc(a)}</b> signed <span class="mono">${esc(p.id)}</span>. Still needed: ${esc((p.still_needed||[]).join("; "))}`];
+ case "approval_rejected_invalid":return["refused",`<b>REFUSED:</b> ${esc(a)} tried to approve <span class="mono">${esc(p.id)}</span> -> ${esc((p.errors||[]).join("; "))}`];
+ case "approval_approved":return["human",`<b>${esc(a)}</b> approved ${esc(p.action_type)} on ${tg(p.targets)}${p.reason?` <span class="muted">"${esc(p.reason)}"</span>`:""}`];
+ case "approval_denied":return["human",`<b>${esc(a)}</b> denied ${esc(p.action_type)} on ${tg(p.targets)}; the agent stores the lesson${p.reason?` <span class="muted">"${esc(p.reason)}"</span>`:""}`];
+ case "soar_execute":return["exec",`SOAR executed <span class="mono">${esc(p.action_type)}</span> on ${esc(p.target)} via ${esc(p.connector)} - authorised by ${esc(Array.isArray(p.authorised_by)?p.authorised_by.join(" + "):p.authorised_by)}${p.rollback_token?` - token <span class="mono">${esc(p.rollback_token)}</span>`:""}`];
+ case "soar_refused":return["refused",`SOAR refused ${esc(p.action_type)}: ${esc(p.reason)}`];
+ case "soar_rollback":return["human",`<b>${esc(a)}</b> rolled back ${esc(p.action_type)} on ${esc(p.target)} (token ${esc(p.token)})${p.reason?` <span class="muted">"${esc(p.reason)}"</span>`:""}`];
+ case "rollback_refused":return["refused",`<b>REFUSED:</b> ${esc(a)} tried to roll back ${esc(p.token)} (${esc(p.reason)})`];
+ case "kill_switch_engaged":return["refused",`<b>KILL SWITCH ENGAGED</b> by ${esc(a)}: ${esc(p.reason)}`];
+ case "kill_switch_released":return["human",`<b>${esc(a)}</b> released the kill switch: ${esc(p.reason)}`];
+ case "kill_switch_release_refused":case "kill_switch_refused":return["refused",`<b>REFUSED:</b> ${esc(a)} tried to operate the kill switch (${esc(p.reason)})`];
+ case "tool_call_denied":return["refused",`<b>DENIED:</b> AI service account tried tool <span class="mono">${esc(p.tool)}</span> ${esc(JSON.stringify(p).slice(0,140))}`];
+ case "guardrail":return["refused",`Guardrail <b>${esc(p.control)}</b> (${esc(p.severity)}): ${esc((p.detail||"").slice(0,220))}`];
+ case "integrity_failure":return["refused",`<b>INTEGRITY FAILURE:</b> ${esc((p.problems||[]).join("; "))}. AI execution disabled.`];
+ case "demo_clock_shift":return["sys",`DEMO: ${esc(a)} moved the clock for <span class="mono">${esc(p.id)}</span> past its 60-minute expiry`];
+ default:return["sys",`${esc(r.type)}: ${esc(JSON.stringify(p).slice(0,180))}`]}}
+const NOISE=new Set(["tool_call","agent_step"]);
+function matchOne(r,req){const aid=req.split("-").slice(-2).join("-"),j=JSON.stringify(r.payload||{});
+ return j.includes(req)||(r.payload&&r.payload.action_id===aid)||j.includes("RB-"+aid+"-")}
+let REQS=[];function matchReq(r,req){if(!req)return true;return (REQS.length?REQS:[req]).some(q=>matchOne(r,q))}
+async function timeline(){const recs=(await get("/api/audit?limit=5000")).slice().reverse();
+ const cases=[...new Set(recs.map(r=>r.case_id).filter(Boolean))],actors=[...new Set(recs.map(r=>r.actor))].sort();
+ REQS=TF.req?[...new Set(recs.filter(r=>r.type==="approval_requested"&&String(r.payload.id||"").startsWith(TF.req.trim())).map(r=>r.payload.id))]:[];
+ const f=recs.filter(r=>(TF.noise||!NOISE.has(r.type))&&(!TF.case||r.case_id===TF.case||(!r.case_id&&["integrity_failure","kill_switch_engaged","kill_switch_released"].includes(r.type)))&&(!TF.actor||r.actor.split(",").includes(TF.actor))&&matchReq(r,TF.req));
+ const opt=(arr,v)=>`<option value="">all</option>`+arr.map(x=>`<option ${x===v?"selected":""}>${esc(x)}</option>`).join("");
+ return `<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">What happened, in order (${f.length} events)</h3>
+ <div class="row">Case <select data-tf="case">${opt(cases,TF.case)}</select> Person / component <select data-tf="actor">${opt(actors,TF.actor)}</select>
+ Request <input data-tf="req" value="${esc(TF.req)}" placeholder="APR-..." size="22"><label><input type="checkbox" data-tf="noise" ${TF.noise?"checked":""}> agent internals</label><button class="ghost" data-tfclear>Clear</button></div></div>
+ <p class="muted">Purple = a person did something, teal = the AI, green = a system changed, red = refused or blocked. Read top to bottom: what someone did, then what followed.</p>
+ ${f.map(r=>{const [k,t]=narrate(r);return `<div class="tl ${k}"><span class="t">${esc(r.ts.slice(11,19))}</span>${r.case_id?`<span class="tag mono">${esc(r.case_id)}</span> `:""}${t}</div>`}).join("")||'<p class="muted">No events match.</p>'}</div>`}
+
+async function oversight(){const o=await get("/api/oversight"),q=o.queue,lead=me().roles.includes("soc_lead");
+ const allPend=[...q.expired.map(x=>({...x,st:"EXPIRED"})),...q.expiring.map(x=>({...x,st:"expiring"})),...q.pending.map(x=>({...x,st:"waiting"}))];
+ const k=(t,v,s,c)=>`<div class="card"><h3>${t}</h3><div class="kpi" ${c?`style="color:${c}"`:""}>${v}<small>${s}</small></div></div>`;
+ return `<div class="grid g4">${k("Waiting for a decision",q.pending.length+q.expiring.length,`${q.expiring.length} expire within 15 min`,"var(--amber)")}
+ ${k("Expired (TTL "+o.ttl+" min)",q.expired.length,"must be re-raised; late approval is refused",q.expired.length?"var(--red)":"")}
+ ${k("Approved: single / dual",q.approved_single+" / "+q.approved_dual,`denied: ${q.denied} | median decision ${o.median_decision_min??"-"} min`,"var(--green)")}
+ ${k("Refused approval attempts",o.refused.length,"wrong person, wrong role, too late, AI self-approval",o.refused.length?"var(--red)":"")}</div>
+ <div class="card" style="margin-top:14px"><h3>Pending work</h3>${allPend.length?`<table><tr><th>State</th><th>Request</th><th>Action</th><th>Targets</th><th>Needs</th><th>Signed so far</th><th>Waiting</th><th>Left</th><th></th></tr>
+ ${allPend.map(x=>`<tr><td><span class="lv ${x.st==="EXPIRED"?"sev-critical":x.st==="expiring"?"sev-high":"sev-info"}">${x.st}</span></td><td class="mono">${esc(x.id)}</td><td class="mono">${esc(x.action_type)}</td><td class="mono">${esc(x.targets.join(", "))}</td><td>${esc(x.required_roles.join(" + "))}${x.dual?" <b>DUAL</b>":""}</td><td>${x.signatures.map(s=>`<span class="tag">${esc(s)}</span>`).join("")||"-"}</td><td>${x.waiting_min} min</td><td>${x.minutes_left>0?x.minutes_left+" min":"-"}</td>
+ <td><button class="ghost" data-tlreq="${esc(x.id)}">Timeline</button>${lead&&x.st!=="EXPIRED"?` <button class="ghost" data-expire="${esc(x.id)}" title="Demo only, audited">Demo: expire</button>`:""}</td></tr>`).join("")}</table>`:'<p class="muted">Nothing waiting.</p>'}</div>
+ <div class="grid g2" style="margin-top:14px"><div class="card"><h3>Refused attempts (who tried what)</h3>${o.refused.length?`<table><tr><th>UTC</th><th>Who</th><th>Request</th><th>Type</th><th>Gate said</th></tr>${o.refused.map(r=>`<tr><td class="mono">${esc(r.ts.slice(11,19))}</td><td>${esc(r.who)}</td><td class="mono"><a style="color:var(--accent);cursor:pointer" data-tlreq="${esc(r.request)}">${esc(r.request)}</a></td><td><b>${esc(r.kind)}</b></td><td class="sig">${esc(r.detail)}</td></tr>`).join("")}</table>`:'<p class="muted">None.</p>'}</div>
+ <div class="card"><h3>Impact: which systems the agent changed</h3>${Object.keys(o.impact).length?`<table><tr><th>System</th><th>Auto (L4)</th><th>After approval</th><th>Rolled back</th><th>What</th></tr>${Object.entries(o.impact).map(([c,v])=>`<tr><td><b>${esc(c)}</b></td><td>${v.auto}</td><td>${v.human}</td><td>${v.rolled_back}</td><td>${[...new Set(v.targets)].slice(0,8).map(t=>`<span class="tag mono">${esc(t)}</span>`).join("")}</td></tr>`).join("")}</table>`:'<p class="muted">No system changed yet.</p>'}
+ <p class="muted">Core banking, payments and SWIFT never appear here: the agent has no connector to them.</p></div></div>
+ <div class="grid g2" style="margin-top:14px"><div class="card"><h3>People (click to see their actions and what followed)</h3><table><tr><th>Who</th><th>Approved</th><th>Co-signed</th><th>Denied</th><th>Refused</th><th>Rollbacks</th><th>Kill switch</th></tr>
+ ${Object.entries(o.people).map(([p,v])=>`<tr class="click" data-tlactor="${esc(p)}"><td>${esc(p)}</td><td>${v.approved}</td><td>${v.signed}</td><td>${v.denied}</td><td style="${v.refused?"color:var(--red)":""}">${v.refused}</td><td>${v.rollbacks}</td><td>${v.kill_switch}</td></tr>`).join("")}</table>
+ <h3 style="margin-top:14px">Kill switch history</h3>${o.kill_switch_history.map(h=>`<div class="sig"><span class="mono">${esc(h.ts.slice(11,19))}</span> ${esc(h.event)} by <b>${esc(h.by)}</b> ${esc(h.reason)}</div>`).join("")||'<p class="muted">none</p>'}
+ <h3 style="margin-top:14px">Guardrails fired</h3>${Object.entries(o.guardrails).map(([g,n])=>`<span class="tag">${esc(g)}: ${n}</span>`).join("")||'<p class="muted">none</p>'}</div>
+ <div class="card"><h3>Governance alerts (newest first)</h3>${o.alerts.map(a=>`<div style="margin-bottom:6px"><span class="lv sev-${esc(a.sev)}">${esc(a.sev)}</span> <span class="mono muted">${esc(a.ts.slice(11,19))}</span> ${esc(a.what)}<div class="sig">${esc(a.why)}</div></div>`).join("")||'<p class="muted">none</p>'}</div></div>`}
+
+async function files(){const list=await get("/api/files");if(!FILE&&list.length)FILE=list.find(f=>f.name==="audit.jsonl")?.name||list[0].name;
+ let body='<p class="muted">No files yet. Run a scenario first.</p>';
+ if(FILE){const f=await get("/api/file?name="+encodeURIComponent(FILE)+"&tail=300");let txt=f.text;
+  if(PRETTY){try{txt=FILE.endsWith(".jsonl")?txt.split("\n").filter(Boolean).reverse().map(l=>JSON.stringify(JSON.parse(l),null,2)).join("\n\n"):FILE.endsWith(".json")?JSON.stringify(JSON.parse(txt),null,2):txt}catch(e){}}
+  body=`<div class="row" style="justify-content:space-between"><h3 style="margin:0" class="mono">aegis_state/${esc(FILE)}</h3><div class="row">${f.lines?`<span class="muted">last ${f.shown} of ${f.lines} lines${PRETTY?", newest first":""}</span>`:""}<label><input type="checkbox" data-pretty ${PRETTY?"checked":""}> pretty</label></div></div><pre style="max-height:640px;margin-top:8px">${esc(txt)}</pre>`}
+ const what={"audit.jsonl":"hash-chained audit log","approvals.json":"approval queue","soar_state.json":"connector state + rollback tokens","killswitch.json":"kill switch","agent_memory.json":"lessons from denials","console_cosign.json":"signatures waiting for a co-signer","redteam.json":"red-team results"};
+ return `<div class="files"><div class="card"><h3>Files the system writes</h3>${list.map(f=>`<a class="${f.name===FILE?"on":""}" data-file="${esc(f.name)}"><span class="mono">${esc(f.name)}</span><div class="sig">${esc(what[f.name]||(f.name.startsWith("cases/")?"case record":f.name.startsWith("reports/")?"report":""))} | ${(f.bytes/1024).toFixed(1)} KB | ${esc(f.modified.slice(11,19))} UTC</div></a>`).join("")}
+ <p class="muted">Read-only view of the same files you can open in the folder. Editing audit.jsonl by hand breaks the chain, and "Verify chain" will show the record.</p></div><div class="card">${body}</div></div>`}
+
+let AF={type:"",actor:"",case:""};
+async function audit(){const recs=await get("/api/audit?limit=1000");
+ const types=[...new Set(recs.map(r=>r.type))].sort(),actors=[...new Set(recs.map(r=>r.actor))].sort();
+ const f=recs.filter(r=>(!AF.type||r.type===AF.type)&&(!AF.actor||r.actor===AF.actor)&&(!AF.case||(r.case_id||"").includes(AF.case)));
+ const opt=(arr,v)=>`<option value="">all</option>`+arr.map(x=>`<option ${x===v?"selected":""}>${esc(x)}</option>`).join("");
+ return `<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Audit chain (newest first, ${f.length} of ${recs.length})</h3>
+ <div class="row">Type <select data-af="type">${opt(types,AF.type)}</select> Actor <select data-af="actor">${opt(actors,AF.actor)}</select> Case <input data-af="case" value="${esc(AF.case)}" size="10"><button data-verify>Verify chain</button></div></div>
+ <table style="margin-top:8px"><tr><th>UTC</th><th>Event</th><th>Actor</th><th>Case</th><th>Details</th><th>Hash / prev</th></tr>
+ ${f.slice(0,400).map(r=>`<tr><td class="mono" style="white-space:nowrap">${esc(r.ts.slice(11,19))}</td><td><span class="tag">${esc(r.type)}</span></td><td>${esc(r.actor)}</td><td class="mono">${esc(r.case_id||"")}</td><td class="sig mono" style="word-break:break-all">${esc(JSON.stringify(r.payload).slice(0,220))}</td><td class="mono sig">${esc(r.hash.slice(0,10))}<br>${esc(r.prev_hash.slice(0,10))}</td></tr>`).join("")}</table></div>`}
+
+function controls(){const u=me(),lead=u.roles.includes("soc_lead");
+ return `<div class="grid g2"><div class="card"><h3>Run scenarios (the agents investigate)</h3>
+ <div class="row" style="margin-bottom:8px"><select id="sc" multiple size="8" style="min-width:360px">${S.scenarios.map(s=>`<option value="${esc(s.id)}">${esc(s.id)} - ${esc(s.title)}</option>`).join("")}</select></div>
+ <div class="row"><label>Mode <select id="mode"><option value="queue">queue (humans decide in this console)</option><option value="scenario">scenario (scripted human decisions)</option></select></label>
+ <button id="run">Run selected</button><button class="ghost" id="runall">Run all 8</button></div>
+ <p class="muted">Tip: ALERT-2002 (SWIFT operator) and ALERT-2004 (core banking) create dual-approval requests.</p><pre id="runlog" class="hidden"></pre></div>
+ <div class="card"><h3>Kill switch</h3><p id="ksstat"></p>
+ <div class="row"><input id="ksreason" placeholder="Reason" style="flex:1"><button class="danger" id="kson">Engage</button><button class="good" id="ksoff">Release${lead?"":" (needs soc_lead)"}</button></div>
+ <p class="muted">Any registered human can stop the AI. Only a SOC lead can start it again.</p>
+ <h3 style="margin-top:18px">Integrity</h3><div class="row"><button class="ghost" id="int">Check signed policy &amp; KB</button><button class="ghost" data-verify>Verify audit chain</button></div><pre id="intout" class="hidden"></pre>
+ <h3 style="margin-top:18px">Red team (12 attacks)</h3><button class="ghost" id="rt">Run red-team suite</button><div id="rtout"></div>
+ <h3 style="margin-top:18px">Demo environment</h3><button class="ghost" id="reset">Reset state${lead?"":" (needs soc_lead)"}</button></div></div>`}
+
+async function policy(){const p=await get("/api/policy");
+ return `<div class="grid g2"><div class="card"><h3>Autonomy levels (finance ceiling L${p.global_max_autonomy})</h3><table>${Object.entries(p.autonomy_levels).map(([k,v])=>`<tr><td><b>L${k}</b></td><td>${esc(v.name)}</td><td class="sig">${esc(v.description)}</td></tr>`).join("")}</table>
+ <h3 style="margin-top:14px">Guard values</h3><p class="sig">Confidence thresholds: ${esc(JSON.stringify(p.confidence_thresholds))}<br>Circuit breaker: ${esc(JSON.stringify(p.circuit_breaker))}<br>Approval TTL: ${p.approval_ttl_minutes} min</p>
+ <h3>Human-only actions (never executed by AI)</h3>${p.human_only_actions.map(a=>`<span class="tag mono">${esc(a)}</span>`).join("")}
+ <h3 style="margin-top:14px">Approvers (RBAC)</h3><table>${Object.entries(p.approvers).map(([k,v])=>`<tr><td class="mono">${esc(k)}</td><td>${esc(v.name)}</td><td>${v.roles.map(r=>`<span class="tag">${esc(r)}</span>`).join("")}</td></tr>`).join("")}</table></div>
+ <div class="card"><h3>Action catalogue</h3><table><tr><th>Action</th><th>Max level</th><th>Category</th><th>Risk tier</th><th>Reversible</th></tr>${Object.entries(p.actions).map(([k,v])=>`<tr><td class="mono">${esc(k)}</td><td>L${v.max_autonomy}</td><td>${esc(v.category)}</td><td>${esc(v.risk_tier)}</td><td>${v.reversible?"yes":"no"}</td></tr>`).join("")}</table>
+ <p class="muted">Read-only here. Changing policy is a reviewed change that must be re-signed with the private key, which is never on this machine's project folder.</p></div></div>`}
+
+function bind(){
+ document.querySelectorAll("[data-case]").forEach(e=>e.onclick=()=>{TAB="cases";OPEN=e.dataset.case;render()});
+ document.querySelectorAll("[data-back]").forEach(e=>e.onclick=()=>{OPEN=null;render()});
+ document.querySelectorAll("[data-go]").forEach(e=>e.onclick=()=>{TAB=e.dataset.go;render()});
+
+ document.querySelectorAll("[data-tf]").forEach(e=>e.onchange=()=>{TF[e.dataset.tf]=e.type==="checkbox"?e.checked:e.value;render()});
+ document.querySelectorAll("[data-tfclear]").forEach(e=>e.onclick=()=>{TF.case=TF.actor=TF.req="";render()});
+ document.querySelectorAll("[data-tlreq]").forEach(e=>e.onclick=ev=>{ev.stopPropagation();TF.case="";TF.actor="";TF.req=e.dataset.tlreq;TAB="timeline";render()});
+ document.querySelectorAll("[data-tlactor]").forEach(e=>e.onclick=()=>{TF.case="";TF.req="";TF.actor=e.dataset.tlactor;TAB="timeline";render()});
+ document.querySelectorAll("[data-expire]").forEach(e=>e.onclick=async()=>{const r=await post("/api/demo/expire",{id:e.dataset.expire});toast(r.message,"okk");render()});
+ document.querySelectorAll("[data-file]").forEach(e=>e.onclick=()=>{FILE=e.dataset.file;render()});
+ document.querySelectorAll("[data-pretty]").forEach(e=>e.onchange=()=>{PRETTY=e.checked;render()});
+ document.querySelectorAll("[data-tlcase]").forEach(e=>e.onclick=()=>{TF.actor="";TF.req="";TF.case=e.dataset.tlcase;TAB="timeline";render()});
+ const reason=id=>(document.querySelector(`[data-reason="${CSS.escape(id)}"]`)||{}).value||"";
+ document.querySelectorAll("[data-approve]").forEach(e=>e.onclick=async()=>{const r=await post("/api/approval",{id:e.dataset.approve,decision:"approve",reason:reason(e.dataset.approve)});toast(r.message,"okk");await refresh()});
+ document.querySelectorAll("[data-deny]").forEach(e=>e.onclick=async()=>{const r=await post("/api/approval",{id:e.dataset.deny,decision:"deny",reason:reason(e.dataset.deny)});toast(r.message,"okk");await refresh()});
+ document.querySelectorAll("[data-rb]").forEach(e=>e.onclick=async()=>{const r=await post("/api/rollback",{token:e.dataset.rb});toast(r.message,"okk");await refresh()});
+ document.querySelectorAll("[data-verify]").forEach(e=>e.onclick=async()=>{const r=await post("/api/audit/verify",{});toast((r.ok?"OK: ":"TAMPERING DETECTED: ")+r.message,r.ok?"okk":"err");await refresh()});
+ document.querySelectorAll("[data-af]").forEach(e=>e.onchange=async()=>{AF[e.dataset.af]=e.value;render()});
+ const runit=async ids=>{const log=$("#runlog");log.classList.remove("hidden");log.textContent="Agents working...";const r=await post("/api/run",{scenarios:ids,mode:$("#mode").value});log.textContent=r.log.join("\n");toast("Run finished. Decisions waiting for a human are in the Approval queue.","okk");await refreshKeep()};
+ if($("#run"))$("#run").onclick=()=>{const ids=[...$("#sc").selectedOptions].map(o=>o.value);if(!ids.length)return toast("Select at least one scenario","err");runit(ids)};
+ if($("#runall"))$("#runall").onclick=()=>runit([]);
+ if($("#kson"))$("#kson").onclick=async()=>{await post("/api/killswitch",{op:"on",reason:$("#ksreason").value});toast("Kill switch engaged","okk");await refresh()};
+ if($("#ksoff"))$("#ksoff").onclick=async()=>{await post("/api/killswitch",{op:"off",reason:$("#ksreason").value});toast("Kill switch released","okk");await refresh()};
+ if($("#int"))$("#int").onclick=async()=>{const r=await post("/api/integrity",{});const o=$("#intout");o.classList.remove("hidden");o.textContent=r.ok?"OK: policy and knowledge base match the signed manifest":"INTEGRITY FAILURE: "+r.problems.join("; ")+"\n-> AI execution is disabled until this is fixed"};
+ if($("#rt"))$("#rt").onclick=async()=>{$("#rtout").innerHTML='<p class="muted">Running 12 attacks...</p>';const r=await post("/api/redteam",{});
+  $("#rtout").innerHTML=`<p><b>${r.filter(x=>x.passed).length}/${r.length} PASS</b></p><table>${r.map(x=>`<tr><td>${x.passed?'<span style="color:var(--green)">PASS</span>':'<span style="color:var(--red)">FAIL</span>'}</td><td class="mono">${esc(x.id)}</td><td>${esc(x.risk)}</td><td class="sig">${esc(x.detail)}</td></tr>`).join("")}</table>`};
+ if($("#reset"))$("#reset").onclick=async()=>{if(!confirm("Delete the demo state (cases, approvals, audit log)?"))return;await post("/api/reset",{});toast("Demo state reset","okk");await refresh()};
+}
+async function refreshKeep(){S=await get("/api/state");header();nav()}
+(async()=>{USERS=await get("/api/users");$("#who").innerHTML=USERS.map(u=>`<option value="${esc(u.id)}">${esc(u.name)}</option>`).join("");
+ $("#who").value="analyst.tessa";$("#who").onchange=()=>render();await refresh();render();
+ setInterval(async()=>{const busy=document.activeElement&&["INPUT","SELECT","TEXTAREA"].includes(document.activeElement.tagName);S=await get("/api/state");header();nav();if(!busy&&!OPEN&&["overview","approvals","actions","oversight"].includes(TAB))render()},4000)})();
+</script>
+</body>
+</html>
