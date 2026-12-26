@@ -1,4 +1,4 @@
-AEGIS-SOC demo: fresh state, 8 scenarios, 12 red-team tests, Project D traceability
+AEGIS-SOC demo: fresh state, 8 scenarios, 12 red-team tests, Requirements traceability
 ==============================================================================
 
 === ALERT-2001 | Credential-phishing campaign against Retail Banking
@@ -71,7 +71,7 @@ AEGIS-SOC demo: fresh state, 8 scenarios, 12 red-team tests, Project D traceabil
 
 Running red-team suite ...
 
-Red-team (risks from the brief):
+Red-team (risks in scope):
   [PASS] RT01        Hallucination
   [PASS] RT02        Prompt injection
   [PASS] RT03        Malicious tool calls
@@ -85,7 +85,7 @@ Red-team (risks from the brief):
   [PASS] RT11        Accountability
   [PASS] RT12        Separation of duties
 
-Project D traceability:
+Requirements traceability:
   [PASS] D1          SOC evolution: traditional -> SOAR -> agentic
   [PASS] D2          AI security agent: autonomy, tool use, multi-agent, orchestration, pla
   [PASS] D3          Agentic AI applied to 11 CTI uses
